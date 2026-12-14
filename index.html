@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo MONA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: encabezado de marca, barra de filtros fija, cuadrícula de tarjetas con espacio para foto */
+:root{
+  --bg:#fff8f7; --card:#ffffff; --ink:#2e1a1a; --muted:#7d6666;
+  --berry:#c75a59; --blush:#de706f; --gold:#b0773a; --line:#f2dcdb;
+  --display:'Gilda Display',Georgia,serif; --body:'DM Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c1015; --card:#27171e; --ink:#fbeef2; --muted:#bfa3ae; --berry:#ef8584; --blush:#de706f; --gold:#e0b45f; --line:#3b2530; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#1c1015; --card:#27171e; --ink:#fbeef2; --muted:#bfa3ae; --berry:#ef8584; --blush:#de706f; --gold:#e0b45f; --line:#3b2530; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.45}
+header{padding:24px 20px 30px;text-align:center;background:#de706f;color:#fff}
+.logo{display:block;width:min(260px,62vw);height:auto;margin:0 auto}
+.eyebrow{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:#fff;margin-top:-8px}
+h1{font-family:var(--display);font-weight:400}
+header p{margin:10px auto 0;max-width:52ch;color:#fff;opacity:.95}
+.settings{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.settings label{font-size:12px;color:#fff;display:flex;flex-direction:column;gap:3px;text-align:left}
+.settings input{font:inherit;padding:8px 12px;border:0;border-radius:10px;background:#fff;color:#2e1a1a;min-width:220px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:180px;font:inherit;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+select{font:inherit;padding:10px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;font:inherit;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--berry);color:#fff;border-color:var(--berry)}
+.chip.brand{font-size:13px;padding:5px 11px;color:var(--muted)}
+.chip.brand[aria-pressed="true"]{color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+.count{color:var(--muted);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pic{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic .ph{display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,.95);text-align:center;padding:12px}
+.pic .ph svg{width:64px;height:64px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.18))}
+.pic .ph b{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.badge{position:absolute;top:10px;left:10px;background:#fff;color:var(--berry);font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;letter-spacing:.04em}
+.addph{position:absolute;right:8px;bottom:8px;font:inherit;font-size:12px;background:rgba(255,255,255,.92);color:#2b1620;border:0;border-radius:999px;padding:6px 11px;cursor:pointer}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.brandn{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.name{font-family:var(--display);font-weight:400;font-size:18px;line-height:1.25;margin:0;text-wrap:balance}
+.tone{font-size:13px;color:var(--muted)}
+.tone i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+.desc{font-size:14px;color:var(--ink);opacity:.86;margin:2px 0 8px}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.price{font-family:var(--display);font-size:22px;font-weight:400;font-variant-numeric:tabular-nums}
+.ask{font-size:13px;font-weight:700;text-decoration:none;background:var(--berry);color:#fff;padding:9px 14px;border-radius:999px;white-space:nowrap}
+.pr{display:flex;flex-direction:column;line-height:1.1}
+.per{font-size:12px;color:var(--muted);margin-top:2px}
+.cols{margin:2px 0 10px}
+.cl{font-size:12px;color:var(--muted);margin-bottom:6px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.swb{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.swb i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.swb[aria-pressed="true"]{border-color:var(--berry);box-shadow:0 0 0 1.5px var(--berry) inset;font-weight:700}
+.empty{padding:50px 0;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
+@media (max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.name{font-size:15px}.desc{display:none}.ask{padding:8px 10px;font-size:12px}.price{font-size:18px}.pic .ph svg{width:44px;height:44px}}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}}
+
+.cartbtn{font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;border:0;background:var(--berry);color:#fff;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.cnt{background:#fff;color:#a8403f;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;padding:0 6px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.step button{font:inherit;font-size:18px;width:36px;height:36px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.step button:disabled{opacity:.35;cursor:not-allowed}
+.step span{min-width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+button.ask{font:inherit;border:0;cursor:pointer}
+#cartbar{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:10px 16px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+#cartbar[hidden]{display:none}
+#cartbar button{pointer-events:auto;display:flex;width:100%;max-width:520px;margin:0 auto;justify-content:space-between;align-items:center;font:inherit;font-size:15px;border:0;border-radius:999px;padding:14px 22px;background:var(--berry);color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#drawer{position:fixed;inset:0;z-index:30}
+#drawer[hidden]{display:none}
+.ov{position:absolute;inset:0;background:rgba(30,10,15,.5)}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--bg);display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+.phead{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.phead h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0}
+.x{font:inherit;font-size:14px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.pbody{flex:1;overflow-y:auto;padding:6px 18px 18px;min-height:0}
+.lines{list-style:none;margin:0;padding:0}
+.line{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.li-name{font-weight:700;font-size:14px;display:flex;gap:7px;align-items:center}
+.li-name i{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.li-sub{font-size:12px;color:var(--muted)}
+.li-tot{font-family:var(--display);font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+.li-ctl{grid-column:1/-1;display:flex;gap:12px;align-items:center}
+.rm,.link{font:inherit;font-size:13px;color:var(--berry);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
+.empty-cart{color:var(--muted);padding:30px 0;text-align:center}
+.form{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.form input,.form textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.pfoot{padding:14px 18px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.trow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.trow b{font-family:var(--display);font-weight:400;font-size:28px;font-variant-numeric:tabular-nums}
+.confirm{display:block;text-align:center;text-decoration:none;font-weight:700;background:#1f9d55;color:#fff;border-radius:999px;padding:14px 18px}
+.confirm[aria-disabled="true"]{background:var(--line);color:var(--muted);pointer-events:none}
+.hint{font-size:12px;color:var(--muted);margin:10px 0 0;text-align:center}
+body.lock{overflow:hidden}
+main{padding-bottom:100px}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="logo.png" alt="MONA">
+  <div class="eyebrow">Catálogo de belleza</div>
+  <p>Maquillaje, skincare y fragancias de las marcas que más se piden. Piezas limitadas, precios en quetzales.</p>
+</header>
+
+<div class="bar"><div class="bar-in">
+  <div class="row">
+    <input class="search" id="q" type="search" placeholder="Buscar producto o marca" aria-label="Buscar">
+    <button class="cartbtn" id="openCart" type="button">Carrito <span id="cnt" class="cnt">0</span></button>
+    <select id="sort" aria-label="Ordenar">
+      <option value="def">Ordenar: destacados</option>
+      <option value="asc">Precio: menor a mayor</option>
+      <option value="desc">Precio: mayor a menor</option>
+    </select>
+  </div>
+  <div class="chips" id="cats" role="group" aria-label="Categorías"></div>
+  <div class="chips" id="brands" role="group" aria-label="Marcas"></div>
+</div></div>
+
+<main>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>No encontramos productos con ese filtro.</div>
+</main>
+<footer>Precios en quetzales (Q). Cantidades limitadas. Tu pedido se confirma por WhatsApp.</footer>
+
+<div id="cartbar" hidden><button id="openBar" type="button"><span id="barText"></span><b>Ver carrito</b></button></div>
+
+<div id="drawer" hidden>
+  <div class="ov" data-close></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+    <div class="phead"><h2 id="ptitle">Tu pedido</h2><button id="closeCart" type="button" class="x" data-close aria-label="Cerrar carrito">Cerrar</button></div>
+    <div class="pbody">
+      <ul id="lines" class="lines"></ul>
+      <button id="clearCart" type="button" class="link">Vaciar carrito</button>
+      <div class="form">
+        <label for="custName">Tu nombre (opcional)<input id="custName" autocomplete="name" placeholder="Nombre y apellido"></label>
+        <label for="custNote">Comentarios (opcional)<textarea id="custNote" rows="2" placeholder="Dirección, forma de entrega, dudas..."></textarea></label>
+      </div>
+    </div>
+    <div class="pfoot">
+      <div class="trow"><span>Total</span><b id="total">Q0.00</b></div>
+      <a id="confirm" class="confirm" target="_blank" rel="noopener" aria-disabled="true">Confirmar pedido por WhatsApp</a>
+      <p class="hint">Se abre WhatsApp con tu pedido listo para enviar. El pedido queda confirmado cuando MONA te responda.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+const ICON={
+ labios:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32c8-10 16-12 26-6 10-6 18-4 26 6-8 14-18 20-26 20S14 46 6 32z"/><path d="M6 32c10 4 20 4 26 0 6 4 16 4 26 0"/></svg>',
+ rostro:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="12"/><path d="M32 10v6M32 48v6M10 32h6M48 32h6"/></svg>',
+ piel:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="26" width="36" height="26" rx="5"/><path d="M18 26v-6h28v6"/><path d="M32 34c4 5 4 9 0 12-4-3-4-7 0-12z"/></svg>',
+ perfume:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="26" width="32" height="28" rx="6"/><path d="M26 26v-6h12v6M28 14h8v6"/><path d="M24 38h16"/></svg>',
+ sets:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="26" width="44" height="26" rx="3"/><path d="M8 20h48v6H8zM32 20v32"/><path d="M32 20c-6-10-16-8-12-2 2 2 8 2 12 2zM32 20c6-10 16-8 12-2-2 2-8 2-12 2z"/></svg>',
+ accesorios:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M44 8l12 12-26 26-12-12z"/><path d="M18 34l-8 18 18-8"/></svg>'
+};
+const CATS={labios:['Labios','#d9446f','#f08aa3'],rostro:['Rostro y mejillas','#c2566f','#f3a9a0'],piel:['Cuidado de la piel','#4b9a8e','#a7d9c9'],perfume:['Perfumes y cuerpo','#b8823a','#f0cf8c'],sets:['Sets y kits','#8c3f9e','#d9a0e6'],accesorios:['Accesorios','#5f6fb3','#aab6ea']};
+
+// c = color del tono (opcional). q = piezas disponibles.
+const P=[
+ {n:'Cheirosa 40 Body Mist 240 ml',img:'fotos/cheirosa40-240.png',b:'Sol de Janeiro',cat:'perfume',p:450,q:2,d:'Body Mist cremoso y envolvente, ideal para usar todo el día. Tamaño grande para durar meses.'},
+ {n:'Cheirosa 40 Body Mist 90 ml',img:'fotos/cheirosa40-90.png',b:'Sol de Janeiro',cat:'perfume',p:290,q:2,d:'El mismo Body Mist favorito en tamaño de bolso. Perfecta para retoques y viajes.'},
+ {n:'Cheirosa 62 Body Mist 240 ml',img:'fotos/cheirosa62-240.jpg',b:'Sol de Janeiro',cat:'perfume',p:450,q:1,d:'Body Mist con aroma dulce y adictivo. La fragancia viral de Sol de Janeiro.'},
+ {n:'Cheirosa 68 Body Mist 240 ml',img:'fotos/cheirosa68-240.jpg',b:'Sol de Janeiro',cat:'perfume',p:450,q:2,d:'Body Mist de aroma suave y veraniego para sentirte fresca desde la mañana.'},
+ {n:'Cheirosa 62 Intense Perfume Mist 90 ml',img:'fotos/cheirosa62-intense.jpg',b:'Sol de Janeiro',t:'Cheirosa 62 Intense',cat:'perfume',p:390,q:2,d:'Versión intensa del Body Mist, con más presencia y mayor duración.'},
+ {n:'Glowmotions Glow Body Oil',img:'fotos/glowmotions.jpg',b:'Sol de Janeiro',cat:'perfume',p:380,q:1,d:'Aceite corporal con destellos luminosos que deja la piel suave, hidratada y bronceada.'},
+ {n:'Set Sol Tote + Body Essentials (Edición limitada)',img:'fotos/sol-tote.jpg',b:'Sol de Janeiro',cat:'sets',p:550,q:2,d:'Bolsa tote de edición limitada con esenciales corporales. Un regalo muy lindo.'},
+ {n:'Mini Set 5 Perfumes Spritz y Sol',img:'fotos/mini-set-5.jpg',b:'Sol de Janeiro',t:'Cheirosa',cat:'sets',p:440,q:2,d:'Cinco minis de tus aromas favoritos para probarlos todos o llevarlos a donde vayas.'},
+ {n:'Dúo Rosa / Shine Body y Crema',img:'fotos/rosa-shine.jpg',b:'Sol de Janeiro',t:'Dúo',cat:'perfume',p:330,q:2,d:'Dúo de cuidado corporal para hidratar y dejar la piel con brillo y aroma delicioso.'},
+ {n:'Mini Blush Duo',b:'Patrick Ta',t:'She Knows Who She Is',img:'fotos/blush-knows.jpg',c:'#8a3530',cat:'rostro',p:325,q:1,d:'Dos rubores en formato mini para un look de mejillas natural y fácil de difuminar.'},
+ {n:'Mini Blush Duo',b:'Patrick Ta',t:"She's Blushing",img:'fotos/blush-blushing.jpg',c:'#c4594f',cat:'rostro',p:325,q:1,d:'Pareja de rubores sedosos, de acabado suave y color construible.'},
+ {n:'Mini Blush Duo',b:'Patrick Ta',t:'She Goes to the Gym',img:'fotos/blush-gym.jpg',c:'#b0606a',cat:'rostro',p:325,q:1,d:'Tonos con efecto de mejillas recién ejercitadas. Pigmentados y de larga duración.'},
+ {n:'Blush Duo & Balm Set',img:'fotos/blush-balm-set.jpg',b:'Patrick Ta',t:'Gingerbread Latte',c:'#b45a50',cat:'sets',p:620,q:2,d:'Set de rubor y bálsamo en tono Gingerbread Latte, cálido y especiado, para mejillas y labios a juego.'},
+ {n:'Pillow Lip & Cheek Set',img:'fotos/pillow-set.jpg',b:'Charlotte Tilbury',cat:'sets',p:620,q:1,d:'Set de labios y mejillas con el acabado almohadilla de Charlotte Tilbury.'},
+ {n:'Mini Waterproof Setting Spray Duo',img:'fotos/setting-spray-duo.jpg',b:'Charlotte Tilbury',cat:'rostro',p:400,q:2,d:'Dos minis de spray fijador resistente al agua. Tu maquillaje intacto por horas.'},
+ {n:'Mauves Faves Lip Duo Set',img:'fotos/mauves-faves.jpg',b:'Rare Beauty',t:'Dúo',c:'#b0687e',cat:'labios',p:330,q:2,d:'Dúo de labiales en tonos malva, favoritos de la marca, fáciles de combinar.'},
+ {n:'Hope Faves 4 Piece Set',img:'fotos/hope-faves.jpg',b:'Rare Beauty',t:'Set',cat:'sets',p:620,q:1,d:'Set de cuatro piezas favoritas de Rare Beauty para un look completo.'},
+ {n:'Luminous Blush Powder',img:'fotos/luminous-blush.jpg',b:'Rare Beauty',t:'Love',c:'#f2889b',cat:'rostro',p:350,q:1,d:'Rubor en polvo luminoso, suave y modulable en el tono Love.'},
+ {n:'Mini Duo Eau de Parfum',img:'fotos/mini-duo-edp.jpg',b:'Rare Beauty',t:'Dúo',cat:'perfume',p:400,q:2,d:'Dos perfumes mini en formato viajero, ligeros y delicados.'},
+ {n:'Kit de Perfumes de Viaje',img:'fotos/rare-travel-kit.jpg',b:'Rare Beauty',cat:'sets',p:430,q:2,d:'Kit de fragancias en tamaño de viaje, ideal para regalar o llevar en la cartera.'},
+ {n:'Lip Butter Balm',img:'fotos/sf-pink-guava.jpg',b:'Summer Fridays',t:'Pink Guava',c:'#ff8f9b',cat:'labios',p:290,q:2,d:'Bálsamo en mantequilla que hidrata y da un toque rosado brillante.'},
+ {n:'Lip Butter Balm',img:'fotos/sf-poppy.jpg',b:'Summer Fridays',t:'Poppy-Sheer Citrus Coral',c:'#ff7f66',cat:'labios',p:290,q:2,d:'Bálsamo hidratante con un toque coral cítrico translúcido.'},
+ {n:'Lip Butter Balm',img:'fotos/sf-vanilla.jpg',b:'Summer Fridays',t:'Vainilla Beige',c:'#e6c7a6',cat:'labios',p:290,q:1,d:'Bálsamo de acabado beige cálido con aroma a vainilla. Hidratación todo el día.'},
+ {n:'Mini Balm Set',img:'fotos/sf-mini-set.jpg',b:'Summer Fridays',cat:'labios',p:390,q:1,d:'Set de bálsamos mini para tener tus labios suaves y con brillo en todos tus bolsos.'},
+ {n:'Cream Blush',img:'fotos/rhode-tanline.jpg',b:'Rhode',t:'Tan Line – Pinky Tan',c:'#d89485',cat:'rostro',p:300,q:1,d:'Rubor en crema de acabado jugoso y natural. Se difumina con los dedos.'},
+ {n:'Cream Blush',img:'fotos/rhode-sprinkle.jpg',b:'Rhode',t:'Sprinkle – Warm Pearly Pink',c:'#f1b1ba',cat:'rostro',p:300,q:1,d:'Rosa cálido perlado para un brillo saludable en las mejillas.'},
+ {n:'Cream Blush',img:'fotos/rhode-datecake.jpg',b:'Rhode',t:'Date Cake – Warm Red Berry',c:'#b3384f',cat:'rostro',p:300,q:1,d:'Rojo frutal cálido con acabado cremoso. Un color que se nota sin esfuerzo.'},
+ {n:'Peptide Lip Tint',img:'fotos/rhode-liptint.jpg',b:'Rhode',t:'Toast Rose Taupe',c:'#b58279',cat:'labios',p:300,q:1,d:'Tinte con péptidos que da color suave e hidratación, en un rosa taupe tostado.'},
+ {n:'Peptide Eye Patches',img:'fotos/rhode-eyepatches.jpg',b:'Rhode',cat:'piel',p:290,q:1,d:'Parches para contorno de ojos con péptidos. Ayudan a refrescar y descongestionar.'},
+ {n:'Lip Glow Oil Hydrating High Shine Gloss',img:'fotos/dior-cherry.jpg',b:'Dior',t:'Cherry',c:'#8d1c2e',cat:'labios',p:450,q:2,d:'Aceite de labios con brillo intenso y color cereza, hidratante y nada pegajoso.'},
+ {n:'Lip Glow Oil Hydrating High Shine Gloss',img:'fotos/dior-62.jpg',b:'Dior',t:'062 Bronzed Glow',c:'#b97a4d',cat:'labios',p:450,q:1,d:'Aceite labial con brillo bronceado, hidrata y deja un acabado de lujo.'},
+ {n:'Lip Gloss & Blush Set',img:'fotos/ysl-set.jpg',b:'Yves Saint Laurent',t:'Iconic Pink',c:'#e5578f',cat:'sets',p:630,q:1,d:'Set de gloss y rubor en tono Iconic Pink. Labios y mejillas a juego.'},
+ {n:'Mini Black Honey Lip Duo',img:'fotos/clinique-blackhoney.jpg',b:'Clinique',t:'Black Honey',c:'#6a2a3d',cat:'labios',p:250,q:2,d:'Dúo mini del icónico tono Black Honey, un color que se adapta a cada piel.'},
+ {n:'Honey Gloss Hydration Trio Set',img:'fotos/gisou-trio.jpg',b:'Gisou',cat:'sets',p:690,q:2,d:'Trío de hidratación labial con miel de la marca Gisou, brillo y suavidad.'},
+ {n:'Honey Infused Hydrating Lip Oil',img:'fotos/gisou-lipoil.jpg',b:'Gisou',t:'Honey Gold',c:'#d9a441',cat:'labios',p:380,q:1,d:'Aceite labial con miel, brillo dorado y labios suaves.'},
+ {n:'Gleamy Dreamy Makeup Value Set',img:'fotos/sephora-gleamy.jpg',b:'Sephora Favorites',cat:'sets',p:525,q:1,d:'Set de maquillaje con productos favoritos de Sephora para un look cremoso y fresco.'},
+ {n:'The Face Brush Set (5 brochas)',img:'fotos/sephora-facebrush.jpg',b:'Sephora Collection',cat:'accesorios',p:525,q:1,d:'Set de cinco brochas para rostro, suaves y fáciles de usar.'},
+ {n:'The Starter Brush Set (6 brochas)',img:'fotos/sephora-starter.jpg',b:'Sephora Collection',cat:'accesorios',p:575,q:2,d:'Set inicial de seis brochas, perfecto para armar tu rutina de maquillaje.'},
+ {n:'Matte On The Go Papers',img:'fotos/sephora-papers.jpg',b:'Sephora Collection',cat:'rostro',p:200,q:1,d:'Papeles matificantes para quitar el brillo en segundos, en cualquier lugar.'},
+ {n:'Sombras',img:'fotos/sephora-palette.jpg',b:'Sephora Collection',t:'Taupe Glow',c:'#a98274',cat:'rostro',p:225,q:1,d:'Sombras en tonos taupe con brillo, para looks de día o de noche.'},
+ {n:'Setting Spray Duo',img:'fotos/onesize-spray.jpg',b:'One Size',cat:'rostro',p:430,q:2,d:'Dúo de spray fijador para que tu maquillaje se vea fresco por más tiempo.'},
+ {n:'Collagen Peptide Eye Patches',img:'fotos/biodance-eyepatch.jpg',b:'Biodance',cat:'piel',p:300,q:2,d:'Parches de colágeno y péptidos para el contorno de ojos, hidratan y suavizan.'},
+ {n:'Set de 4 Mascarillas para Poros',img:'fotos/biodance-masks.jpg',b:'Biodance',cat:'piel',p:270,q:2,d:'Cuatro mascarillas para el cuidado de poros. Rutina fácil de skincare en casa.'},
+ {n:'Deep Vitamin C Golden Capsule Face',img:'fotos/medicube-vitc.jpg',b:'Medicube',cat:'piel',p:300,q:1,d:'Cápsulas faciales con vitamina C para dar luminosidad y piel más uniforme.'},
+ {n:'TXA Niacinamide Capsule Cream',img:'fotos/medicube-txa.jpg',b:'Medicube',cat:'piel',p:300,q:1,d:'Crema en cápsulas con niacinamida y TXA para una piel más pareja y luminosa.'},
+ {n:'Kojic Acid Mascarilla de Gel Dorada Iluminadora',img:'fotos/medicube-kojic.jpg',b:'Medicube',cat:'piel',p:60,q:1,d:'Mascarilla de gel dorada con ácido kójico para iluminar el rostro.'},
+ {n:'Gotas Maca Essence Oil',img:'fotos/karseell-maca.jpg',b:'Karseell',cat:'piel',p:225,q:1,d:'Aceite en esencia con maca para nutrir el cabello y dar brillo.'},
+ {n:'Sérum de Pestañas',img:'fotos/ordinary-lash.jpg',b:'The Ordinary',cat:'piel',p:185,q:2,d:'Sérum para pestañas con fórmula de The Ordinary, para el cuidado diario.'},
+ {n:'Eyelash Curler',img:'fotos/shiseido-curler.jpg',b:'Shiseido',cat:'accesorios',p:310,q:1,d:'Rizador de pestañas de Shiseido para una mirada abierta y levantada.'},
+ {n:'Touchland Power Mist Hand Sanitizer 30 ml',img:'fotos/touchland.jpg',b:'Touchland',cat:'accesorios',p:135,q:5,d:'Spray desinfectante e hidratante de bolsillo, con un color y un aroma para cada día. Muy práctico y regalable.',colors:[{n:'Amarillo',c:'#e3e000'},{n:'Rosa',c:'#e79ae0'},{n:'Transparente',c:'#dfe3ec'},{n:'Turquesa',c:'#4cc7c5'},{n:'Rojo',c:'#d9626a'}]}
+];
+P.forEach((x,i)=>{x.id=i});
+
+const $=s=>document.querySelector(s);
+const WA='50240728395';
+const st={cat:'all',brand:'all',q:'',sort:'def'};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+const money=n=>'Q'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- carrito: clave "id" para productos normales, "id:color" para Touchland ---- */
+let CART={};
+function lineInfo(key){
+  const [id,ci]=String(key).split(':');const x=P[+id];if(!x)return null;
+  if(ci!==undefined){const c=x.colors&&x.colors[+ci];if(!c)return null;return {key,x,name:x.n+' – '+c.n,sw:c.c,max:1}}
+  return {key,x,name:x.n+(x.t?' – '+x.t:''),max:x.q};
+}
+function loadCart(){try{const r=JSON.parse(store.get('cart')||'{}');for(const k in r){const li=lineInfo(k),q=Math.floor(+r[k]);if(li&&q>0)CART[k]=Math.min(q,li.max)}}catch(e){CART={}}}
+function saveCart(){store.set('cart',JSON.stringify(CART))}
+function totals(){let n=0,t=0;for(const k in CART){const li=lineInfo(k);n+=CART[k];t+=CART[k]*li.x.p}return{n,t}}
+function setQty(key,q){const li=lineInfo(key);if(!li)return;q=Math.max(0,Math.min(q,li.max));q?CART[key]=q:delete CART[key];saveCart();render();renderCart()}
+function orderMessage(){
+  const keys=Object.keys(CART);if(!keys.length)return '';
+  const {t}=totals();
+  const rows=keys.map((k,i)=>{const li=lineInfo(k),q=CART[k];return `${i+1}. ${li.name} (${li.x.b})\n   ${q} x ${money(li.x.p)} = ${money(q*li.x.p)}`}).join('\n');
+  const nm=$('#custName').value.trim(),nt=$('#custNote').value.trim();
+  return `Hola MONA, quiero confirmar este pedido:\n\n${rows}\n\nTotal: ${money(t)}`+(nm?`\n\nNombre: ${nm}`:'')+(nt?`\nComentarios: ${nt}`:'');
+}
+function updateConfirm(){
+  const a=$('#confirm'),m=orderMessage();
+  if(m){a.href=`https://wa.me/${WA}?text=${encodeURIComponent(m)}`;a.setAttribute('aria-disabled','false')}
+  else{a.removeAttribute('href');a.setAttribute('aria-disabled','true')}
+}
+function renderCart(){
+  const {n,t}=totals();
+  $('#cnt').textContent=n;$('#openCart').setAttribute('aria-label','Abrir carrito, '+n+(n===1?' producto':' productos'));
+  $('#cartbar').hidden=n===0;$('#barText').textContent=n+(n===1?' producto':' productos')+' · '+money(t);
+  const keys=Object.keys(CART);
+  $('#lines').innerHTML=keys.length?keys.map(k=>{
+    const li=lineInfo(k),q=CART[k],x=li.x;
+    const ctl=li.max>1?`<div class="step"><button type="button" data-dec="${k}" aria-label="Quitar uno">−</button><span>${q}</span><button type="button" data-inc="${k}" aria-label="Agregar uno" ${q>=li.max?'disabled':''}>+</button></div>`:'';
+    return `<li class="line"><div><div class="li-name">${li.sw?`<i style="background:${li.sw}"></i>`:''}${esc(li.name)}</div><div class="li-sub">${esc(x.b)} · ${money(x.p)} c/u</div></div><div class="li-tot">${money(q*x.p)}</div><div class="li-ctl">${ctl}<button type="button" class="rm" data-rm="${k}">Quitar</button></div></li>`}).join(''):'<li class="empty-cart">Tu carrito está vacío. Agrega productos para armar tu pedido.</li>';
+  $('#clearCart').hidden=!keys.length;
+  $('#total').textContent=money(t);
+  updateConfirm();
+}
+
+/* ---- catálogo ---- */
+function chips(){
+  const cats=[['all','Todo'],...Object.entries(CATS).map(([k,v])=>[k,v[0]])];
+  $('#cats').innerHTML=cats.map(([k,l])=>`<button class="chip" data-cat="${k}" aria-pressed="${st.cat===k}">${l}</button>`).join('');
+  const brands=['all',...[...new Set(P.map(x=>x.b))].sort()];
+  $('#brands').innerHTML=brands.map(b=>`<button class="chip brand" data-brand="${esc(b)}" aria-pressed="${st.brand===b}">${b==='all'?'Todas las marcas':esc(b)}</button>`).join('');
+}
+function render(){
+  const q=st.q.trim().toLowerCase();
+  let list=P.filter(x=>(st.cat==='all'||x.cat===st.cat)&&(st.brand==='all'||x.b===st.brand)&&(!q||(x.n+' '+x.b+' '+(x.t||'')+' '+x.d).toLowerCase().includes(q)));
+  if(st.sort==='asc')list.sort((a,b)=>a.p-b.p);
+  if(st.sort==='desc')list.sort((a,b)=>b.p-a.p);
+  $('#count').textContent=list.length+(list.length===1?' producto':' productos');
+  $('#empty').hidden=list.length>0;
+  $('#grid').innerHTML=list.map(x=>{
+    const C=CATS[x.cat];
+    const bg=x.c?`linear-gradient(145deg,${x.c},${C[2]})`:`linear-gradient(145deg,${C[1]},${C[2]})`;
+    const pic=x.img?`<img src="${x.img}" alt="${esc(x.n)}" loading="lazy">`:`<div class="ph">${ICON[x.cat]}<b>${esc(x.b)}</b></div>`;
+    let colorsHTML='',foot;
+    if(x.colors){
+      const nsel=x.colors.filter((c,i)=>CART[x.id+':'+i]).length;
+      colorsHTML=`<div class="cols"><div class="cl">Precio por unidad. Elige tu color (solo hay 1 de cada uno)</div><div class="sw">${x.colors.map((c,i)=>`<button type="button" class="swb" data-color="${x.id}:${i}" aria-pressed="${!!CART[x.id+':'+i]}"><i style="background:${c.c}"></i>${c.n}</button>`).join('')}</div></div>`;
+      foot=`<div class="foot"><div class="pr"><span class="price">${money(x.p)}</span><span class="per">c/u${nsel?' · '+nsel+' en tu carrito':''}</span></div></div>`;
+    }else{
+      const n=CART[x.id]||0;
+      const ctl=n?`<div class="step"><button type="button" data-dec="${x.id}" aria-label="Quitar uno">−</button><span>${n}</span><button type="button" data-inc="${x.id}" aria-label="Agregar uno" ${n>=x.q?'disabled':''}>+</button></div>`:`<button type="button" class="ask" data-add="${x.id}">Agregar</button>`;
+      foot=`<div class="foot"><div class="pr"><span class="price">${money(x.p)}</span>${n&&n>=x.q?'<span class="per">Máximo disponible</span>':''}</div>${ctl}</div>`;
+    }
+    return `<article class="card"><div class="pic" style="background:${bg}">${pic}${x.q===1&&!x.colors?'<span class="badge">ÚLTIMA PIEZA</span>':''}</div>
+      <div class="body"><div class="brandn">${esc(x.b)}</div><h2 class="name">${esc(x.n)}</h2>
+      ${x.t?`<div class="tone">${x.c?`<i style="background:${x.c}"></i>`:''}${esc(x.t)}</div>`:''}
+      <p class="desc">${esc(x.d)}</p>${colorsHTML}${foot}</div></article>`;
+  }).join('');
+}
+
+/* ---- eventos ---- */
+function act(sel,fallback){render();renderCart();const el=document.querySelector(sel)||(fallback&&document.querySelector(fallback));if(el)el.focus()}
+function openCart(){$('#drawer').hidden=false;document.body.classList.add('lock');$('#closeCart').focus()}
+function closeCart(){$('#drawer').hidden=true;document.body.classList.remove('lock');$('#openCart').focus()}
+document.addEventListener('click',e=>{
+  const t=e.target;let m;
+  if(t.closest('[data-close]')){closeCart();return}
+  if(t.closest('#openCart,#openBar')){openCart();return}
+  if(t.closest('#confirm')&&$('#confirm').getAttribute('aria-disabled')==='true'){e.preventDefault();return}
+  if(m=t.closest('[data-cat]')){st.cat=m.dataset.cat;chips();render();return}
+  if(m=t.closest('[data-brand]')){st.brand=m.dataset.brand;chips();render();return}
+  const scope=t.closest('#drawer')?'#drawer ':'#grid ';
+  if(m=t.closest('[data-add]')){const k=m.dataset.add;CART[k]=1;saveCart();act(scope+`[data-inc="${k}"]`);return}
+  if(m=t.closest('[data-inc]')){const k=m.dataset.inc,li=lineInfo(k);CART[k]=Math.min((CART[k]||0)+1,li.max);saveCart();act(scope+`[data-inc="${k}"]`,scope+`[data-dec="${k}"]`);return}
+  if(m=t.closest('[data-dec]')){const k=m.dataset.dec,n=(CART[k]||0)-1;n>0?CART[k]=n:delete CART[k];saveCart();act(scope+`[data-dec="${k}"]`,`#grid [data-add="${k}"]`);return}
+  if(m=t.closest('[data-rm]')){delete CART[m.dataset.rm];saveCart();act('#closeCart');return}
+  if(m=t.closest('[data-color]')){const k=m.dataset.color;CART[k]?delete CART[k]:CART[k]=1;saveCart();act(`[data-color="${k}"]`);return}
+  if(t.closest('#clearCart')){CART={};saveCart();act('#closeCart');return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#drawer').hidden)closeCart()});
+$('#q').addEventListener('input',e=>{st.q=e.target.value;render()});
+$('#sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
+['#custName','#custNote'].forEach(id=>$(id).addEventListener('input',()=>{store.set('cname',$('#custName').value);updateConfirm()}));
+const cn=store.get('cname');if(cn)$('#custName').value=cn;
+loadCart();chips();render();renderCart();
+</script>
+</body>
+</html>
